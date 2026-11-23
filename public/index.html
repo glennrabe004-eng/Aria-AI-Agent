@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>A R I A — Voice AI Assistant</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="aurora-stage" id="auroraStage" data-state="STANDBY">
+    <!-- Ambient radial nebula layers -->
+    <div class="nebula-glow" aria-hidden="true"></div>
+
+    <!-- Top Minimal Chrome (matching dark aurora reference) -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <span class="brand-wordmark">ARIA</span>
+        <!-- Subtle real-time activity icons when tools run or memory is used -->
+        <div class="activity-strip" id="activityStrip" aria-live="polite"></div>
+      </div>
+
+      <div class="status-group">
+        <span class="state-wordmark" id="stateWordmark">STANDBY</span>
+        <button class="icon-btn" id="memoryOpenBtn" type="button" title="Memory" aria-label="Open Memory panel">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a7 7 0 0 1 7 7c0 2.5-1.3 4.7-3.3 6-.5.3-.7.9-.7 1.5V18H9v-1.5c0-.6-.2-1.2-.7-1.5A7 7 0 0 1 12 2z"/>
+            <line x1="9" y1="21" x2="15" y2="21"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="settingsOpenBtn" type="button" title="Settings" aria-label="Open Settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Centerpiece: Full-Screen Reactive Aurora Ring -->
+    <main class="center-stage">
+      <button class="aurora-ring-trigger" id="auroraTrigger" type="button" aria-label="Activate or pause Aria microphone">
+        <canvas id="auroraCanvas" width="520" height="520" aria-hidden="true"></canvas>
+      </button>
+
+      <!-- Aria-ONLY Spoken Subtitles (NEVER shows user speech or live transcript) -->
+      <div class="caption-slot" aria-live="polite" aria-atomic="true">
+        <p class="aria-caption" id="ariaCaption"></p>
+      </div>
+
+      <!-- Subtle Transient Notice (errors / DND / wake status) -->
+      <p class="notice-pill hidden" id="noticePill" role="alert"></p>
+    </main>
+
+    <!-- Floating Action Dock (Confirmation Cards & Verified Source Links) -->
+    <aside class="floating-dock" id="floatingDock" aria-live="polite">
+      <!-- Confirmation Card (explicit Open / Confirm / Not now) -->
+      <div class="glass-card confirm-card hidden" id="confirmCard" role="dialog" aria-label="Confirmation required">
+        <div class="card-kicker" id="confirmKicker">CONFIRM ACTION</div>
+        <p class="confirm-summary" id="confirmSummary"></p>
+        <div class="card-btn-row">
+          <button class="aurora-btn primary" id="confirmYesBtn" type="button">Confirm</button>
+          <button class="aurora-btn ghost" id="confirmNoBtn" type="button">Not now</button>
+        </div>
+      </div>
+
+      <!-- Search Source Links Card -->
+      <div class="glass-card links-card hidden" id="linksCard">
+        <div class="card-head-row">
+          <span class="card-kicker">SOURCES</span>
+          <button class="mini-close" id="linksCloseBtn" type="button" aria-label="Close sources">Not now</button>
+        </div>
+        <div class="links-list" id="linksList"></div>
+      </div>
+
+      <!-- Compact Live Timer / Reminder Pill -->
+      <div class="glass-card timer-card hidden" id="timerCard">
+        <div class="card-kicker">ACTIVE TIMERS</div>
+        <div class="timers-list" id="timersList"></div>
+      </div>
+    </aside>
+
+    <!-- Unique Floating Image Generation UI: Aria Prism Canvas -->
+    <section class="prism-card hidden" id="prismImageCard" aria-label="Generated image">
+      <div class="prism-border" aria-hidden="true"></div>
+      <div class="prism-inner">
+        <div class="prism-header">
+          <div class="prism-badge-row">
+            <span class="prism-dot"></span>
+            <span class="prism-title" id="prismMetaBadge">PRISM STUDIO</span>
+          </div>
+          <button class="prism-icon-close" id="prismCloseBtn" type="button" aria-label="Close image">✕</button>
+        </div>
+
+        <div class="prism-viewport" id="prismViewport">
+          <!-- Volumetric Aurora Loading Shimmer -->
+          <div class="prism-shimmer" id="prismShimmer">
+            <div class="shimmer-wave"></div>
+            <div class="shimmer-orb"></div>
+            <span class="shimmer-label" id="prismStatusText">Synthesizing visual…</span>
+          </div>
+
+          <!-- Generated Image Output -->
+          <img class="prism-img hidden" id="prismImg" alt="Aria generated artwork" />
+        </div>
+
+        <!-- One-Tap Style Remixer Strip -->
+        <div class="prism-styles" id="prismStyles" aria-label="Try another style">
+          <button type="button" class="style-pill" data-style="cinematic">Cinematic</button>
+          <button type="button" class="style-pill" data-style="photorealistic">Photo</button>
+          <button type="button" class="style-pill" data-style="watercolor">Watercolor</button>
+          <button type="button" class="style-pill" data-style="cyberpunk">Cyberpunk</button>
+          <button type="button" class="style-pill" data-style="minimalist">Minimal</button>
+        </div>
+
+        <!-- Explicit Image Action Bar -->
+        <div class="prism-actions">
+          <button class="aurora-btn primary" id="prismSaveBtn" type="button">Save</button>
+          <button class="aurora-btn" id="prismFullBtn" type="button">Open full size</button>
+          <button class="aurora-btn" id="prismRegenBtn" type="button">Regenerate</button>
+          <button class="aurora-btn ghost" id="prismDismissBtn" type="button">Close</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Minimal Controls (matching screenshot: circular mic + INTERRUPT) -->
+    <footer class="bottom-controls">
+      <button class="mic-circle-btn" id="micBtn" type="button" aria-label="Toggle microphone">
+        <svg class="mic-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="2" width="6" height="11" rx="3"/>
+          <path d="M5 10v1a7 7 0 0 0 14 0v-1"/>
+          <line x1="12" y1="18" x2="12" y2="22"/>
+          <line x1="8" y1="22" x2="16" y2="22"/>
+        </svg>
+      </button>
+      <button class="interrupt-text-btn" id="interruptBtn" type="button">INTERRUPT</button>
+    </footer>
+  </div>
+
+  <!-- Full-Size Image Lightbox -->
+  <div class="lightbox-backdrop hidden" id="imageLightbox" role="dialog" aria-modal="true" aria-label="Full size image">
+    <div class="lightbox-chrome">
+      <button class="aurora-btn" id="lightboxDownloadBtn" type="button">Save PNG</button>
+      <button class="aurora-btn ghost" id="lightboxCloseBtn" type="button">Close</button>
+    </div>
+    <img class="lightbox-img" id="lightboxImg" alt="Full size generated image" />
+  </div>
+
+  <!-- Settings, Memory & My Data Slide-Over Drawer -->
+  <div class="drawer-backdrop hidden" id="settingsDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <h2 id="drawerTitle">ARIA CONTROL</h2>
+        <button class="aurora-btn ghost" id="settingsCloseBtn" type="button">Close</button>
+      </div>
+
+      <div class="drawer-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="controls" type="button" role="tab">Settings</button>
+        <button class="tab-btn" data-tab="memory" type="button" role="tab">Memory</button>
+        <button class="tab-btn" data-tab="data" type="button" role="tab">My Data</button>
+      </div>
+
+      <!-- TAB 1: SETTINGS & FEATURE TOGGLES -->
+      <div class="drawer-body tab-pane" id="tab-controls">
+        <div class="section-title">FEATURES</div>
+        <label class="toggle-row">
+          <input type="checkbox" id="featMemory" checked />
+          <span><strong>Long-Term Memory</strong><small>Profile, facts, preferences, and people</small></span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="featReminders" checked />
+          <span><strong>Calendar &amp; Reminders</strong><small>Natural time reminders and local events</small></span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="featSearch" checked />
+          <span><strong>Web Search &amp; Sources</strong><small>Live search with verified links</small></span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="featImages" checked />
+          <span><strong>Image Generation</strong><small>OpenAI Images &amp; Gemini image creation</small></span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="featUtilities" checked />
+          <span><strong>Weather, Timers &amp; Tasks</strong><small>Quick daily utility tools</small></span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="featScreen" checked />
+          <span><strong>Screen Vision</strong><small>Aria can look at your desktop (one screenshot, only after you confirm, never saved)</small></span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="featDesktop" checked />
+          <span><strong>Desktop Control</strong><small>Open apps and folders, type, press keys, click (every action needs your confirmation)</small></span>
+        </label>
+
+        <div class="section-title">PRESENCE &amp; SPEECH</div>
+        <label class="toggle-row">
+          <input type="checkbox" id="proactiveToggle" checked />
+          <span><strong>Proactive Speech</strong><small>Aria announces due reminders and events on her own</small></span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="dndToggle" />
+          <span><strong>Do Not Disturb</strong><small>Mute proactive announcements until turned off</small></span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="wakeModeToggle" />
+          <span><strong>Always-Listening ("Hey Aria")</strong><small>Only sends speech after you say "Hey Aria"</small></span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="bargeInToggle" checked />
+          <span><strong>Acoustic Barge-In</strong><small>Interrupt Aria simply by speaking over her</small></span>
+        </label>
+
+        <label class="field-group">
+          <span>SPEAKING SPEED (<strong id="speedVal">1.0x</strong>)</span>
+          <input type="range" id="speedSlider" min="0.9" max="1.6" step="0.05" value="1.0" />
+        </label>
+
+        <label class="field-group">
+          <span>SILENCE THRESHOLD (<strong id="silenceVal">500 ms</strong>)</span>
+          <input type="range" id="silenceSlider" min="300" max="900" step="50" value="500" />
+        </label>
+
+        <label class="field-group">
+          <span>VOICE</span>
+          <select id="voiceSelect"></select>
+          <small class="field-hint" id="ttsStatusHint">Auto-selecting best available voice.</small>
+        </label>
+
+        <label class="field-group">
+          <span>LLM PROVIDER</span>
+          <select id="providerSelect">
+            <option value="auto">Auto (Real LLM when key exists)</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="openai">OpenAI</option>
+            <option value="demo">Offline Demo Engine</option>
+          </select>
+        </label>
+
+        <div class="field-actions">
+          <button class="aurora-btn" id="testVoiceBtn" type="button">Test Voice</button>
+          <button class="aurora-btn ghost" id="muteBtn" type="button">Mute Audio</button>
+        </div>
+
+        <div class="section-title">COST CONTROL &amp; ACCESS</div>
+        <div class="field-group">
+          <label for="accessCodeInput"><span>ACCESS CODE</span></label>
+          <input type="password" id="accessCodeInput" placeholder="Server access code (if required)" />
+          <small class="field-hint">Sent securely via request headers. Leave empty if none is set.</small>
+        </div>
+
+        <div class="usage-budget-card" id="usageBudgetCard">
+          <div class="card-kicker">DAILY USAGE &amp; BUDGET</div>
+          <div class="usage-stat-row">
+            <span>Tokens Today:</span>
+            <strong id="metricTokens">0 / 100,000</strong>
+          </div>
+          <div class="usage-stat-row">
+            <span>TTS Characters:</span>
+            <strong id="metricTts">0 / 20,000</strong>
+          </div>
+          <div class="usage-stat-row">
+            <span>Images Generated:</span>
+            <strong id="metricImages">0 / 20</strong>
+          </div>
+          <button class="aurora-btn small ghost" id="refreshUsageBtn" type="button" style="margin-top: 8px;">Refresh Usage</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: LONG-TERM MEMORY PANEL (VIEW, EDIT, DELETE) -->
+      <div class="drawer-body tab-pane hidden" id="tab-memory">
+        <div class="section-title">PROFILE</div>
+        <form class="profile-form" id="profileForm">
+          <div class="two-col">
+            <label class="field-group">
+              <span>NAME</span>
+              <input type="text" id="profName" placeholder="Your name" maxlength="80" />
+            </label>
+            <label class="field-group">
+              <span>TITLE</span>
+              <select id="profTitle">
+                <option value="none">None</option>
+                <option value="sir">Sir</option>
+                <option value="ma'am">Ma'am</option>
+              </select>
+            </label>
+          </div>
+          <div class="two-col">
+            <label class="field-group">
+              <span>CITY</span>
+              <input type="text" id="profCity" placeholder="e.g. Manila" maxlength="80" />
+            </label>
+            <label class="field-group">
+              <span>TIMEZONE</span>
+              <input type="text" id="profTimezone" placeholder="Asia/Manila" maxlength="64" />
+            </label>
+          </div>
+          <button class="aurora-btn primary" type="submit">Save Profile</button>
+        </form>
+
+        <div class="section-title">ADD MEMORY</div>
+        <form class="add-memory-form" id="addMemoryForm">
+          <select id="newMemKind">
+            <option value="fact">Fact</option>
+            <option value="preference">Preference</option>
+            <option value="person">Person</option>
+          </select>
+          <input type="text" id="newMemPerson" class="hidden" placeholder="Person name" maxlength="80" />
+          <input type="text" id="newMemText" placeholder="Add a lasting note (never passwords)…" maxlength="240" required />
+          <button class="aurora-btn" type="submit">Add</button>
+        </form>
+
+        <div class="section-title">SAVED FACTS, PREFERENCES &amp; PEOPLE</div>
+        <div class="memory-list" id="memoryList"></div>
+      </div>
+
+      <!-- TAB 3: PRIVACY & MY DATA -->
+      <div class="drawer-body tab-pane hidden" id="tab-data">
+        <div class="section-title">LOCAL PRIVACY CONTROLS</div>
+        <p class="privacy-note">
+          All memory, reminders, events, and tasks stay strictly on your machine inside <code>/data/*.json</code>. Aria never logs keys or stores spoken passwords.
+        </p>
+
+        <div class="data-actions-stack">
+          <button class="aurora-btn" id="viewMyDataBtn" type="button">View my data</button>
+          <button class="aurora-btn" id="deleteRemindersBtn" type="button">Delete my reminders &amp; events</button>
+          <button class="aurora-btn" id="deleteMemoryBtn" type="button">Delete my memory</button>
+          <button class="aurora-btn danger" id="forgetEverythingBtn" type="button">Forget everything</button>
+        </div>
+
+        <pre class="data-viewer hidden" id="dataViewer"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Explicit Privacy Deletion Confirmation Dialog -->
+  <div class="modal-backdrop hidden" id="privacyConfirmModal" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
+    <div class="glass-card modal-box">
+      <div class="card-kicker" id="privacyModalTitle">CONFIRM DATA REMOVAL</div>
+      <p class="confirm-summary" id="privacyModalText"></p>
+      <div class="card-btn-row">
+        <button class="aurora-btn danger" id="privacyConfirmYes" type="button">Yes, Delete</button>
+        <button class="aurora-btn ghost" id="privacyConfirmNo" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

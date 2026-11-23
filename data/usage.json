@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-23",
+  "global": {
+    "tokensIn": 36846,
+    "tokensOut": 613,
+    "ttsChars": 0,
+    "images": 0
+  },
+  "ips": {
+    "::1": {
+      "tokensIn": 36678,
+      "tokensOut": 190,
+      "ttsChars": 0,
+      "images": 0
+    },
+    "127.0.0.1": {
+      "tokensIn": 168,
+      "tokensOut": 423,
+      "ttsChars": 0,
+      "images": 0
+    }
+  }
+}

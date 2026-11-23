@@ -1,0 +1,14 @@
+{
+  "name": "aria-jarvis-voice-agent",
+  "version": "1.0.0",
+  "description": "Aria — Real-time, zero-dependency J.A.R.V.I.S.-style Voice AI Agent with pipelined streaming, tool calling, and instant barge-in.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

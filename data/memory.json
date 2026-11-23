@@ -1,0 +1,36 @@
+{
+  "profile": {
+    "name": "boss Glenn",
+    "title": "sir",
+    "city": "",
+    "timezone": "Asia/Manila"
+  },
+  "facts": [
+    {
+      "id": "mem-ded692",
+      "text": "The user's name is Sir Glenn.",
+      "tags": [
+        "name"
+      ],
+      "createdAt": "2026-11-22T10:09:30.819Z"
+    }
+  ],
+  "preferences": [],
+  "people": [
+    {
+      "id": "ppl-4570bb",
+      "name": "Angelica",
+      "relation": "girlfriend",
+      "notes": "Angelica is the user's girlfriend.",
+      "createdAt": "2026-11-22T11:54:29.318Z",
+      "updatedAt": "2026-11-22T11:54:50.407Z"
+    },
+    {
+      "id": "ppl-5583df",
+      "name": "Blossom",
+      "relation": "",
+      "notes": "Blossom is someone important to the user.",
+      "createdAt": "2026-11-22T11:29:20.328Z"
+    }
+  ]
+}
